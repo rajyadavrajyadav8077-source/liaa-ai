@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090914">
+<title>Liaa AI — Local</title>
+<style>
+:root{--bg:#090914;--panel:#121226;--panel2:#191932;--line:#2a2850;--text:#f4f1ff;--muted:#aaa5c6;--purple:#a855f7;--pink:#ec4899;--cyan:#67e8f9;--good:#86efac;--danger:#fda4af}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% -10%,#30205c 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#211d3d;border-radius:13px;padding:10px 13px}button:active{transform:scale(.98)}button.primary{background:linear-gradient(120deg,#7c3aed,#c026d3);border:0;font-weight:700}button.ghost{background:transparent}button.danger{color:var(--danger)}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;color:var(--text);background:#0d0d1c;border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a855f722}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
+.app{max-width:900px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 14px calc(16px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:4;padding:13px 0 10px;background:#090914ef;backdrop-filter:blur(16px);border-bottom:1px solid #292344;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;font-size:23px;background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 0 25px #a855f755}.brand h1{font-size:19px;margin:0;letter-spacing:.4px}.brand small{color:var(--muted);display:block;font-size:11px}
+.header-actions{display:flex;gap:7px}.header-actions button{padding:9px 11px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:12px 0;scrollbar-width:none}.tabs button{white-space:nowrap;font-size:13px;padding:8px 12px}.tabs button.active{border-color:#a855f7;background:#54278a66;color:#fff}
+main{flex:1;display:flex;flex-direction:column;min-height:0}.view{display:none;flex:1}.view.active{display:flex;flex-direction:column}
+.hero{border:1px solid #39275e;background:linear-gradient(135deg,#21143c,#17152b 65%,#20112e);border-radius:20px;padding:18px;margin:4px 0 12px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-75px;top:-95px;background:#a855f733;filter:blur(4px)}.hero h2{margin:0 0 5px;font-size:20px}.hero p{margin:0;color:#c8c0e2;font-size:13px}.status{display:inline-flex;align-items:center;gap:6px;color:var(--good);font-size:11px;margin-top:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 9px var(--good)}.dot.loading{background:#fbbf24;box-shadow:0 0 9px #fbbf24}.dot.offline{background:var(--danger);box-shadow:0 0 9px var(--danger)}
+.chat{flex:1;min-height:260px;max-height:calc(100dvh - 350px);overflow:auto;padding:3px 1px 12px;scroll-behavior:smooth}
+.msg{display:flex;margin:12px 0;gap:8px;align-items:flex-start}.msg.user{justify-content:flex-end}
+.bubble{max-width:min(86%,680px);padding:11px 13px;border-radius:16px;background:#19182f;border:1px solid #30294e;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:linear-gradient(135deg,#512a83,#6c2c82);border:0;border-bottom-right-radius:5px}.assistant .bubble{border-bottom-left-radius:5px}
+.avatar{width:29px;height:29px;flex:0 0 29px;border-radius:10px;display:grid;place-items:center;background:#30204b}
+.msg small{display:block;color:#aaa1c7;font-size:10px;margin-top:5px}
+.typing{color:var(--muted);font-size:13px;padding:5px 3px}
+.composer{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,#090914 15%);padding:10px 0 5px}
+.compose-row{display:flex;gap:8px;align-items:flex-end}.compose-row textarea{resize:none;min-height:48px;max-height:130px}.send{height:48px;min-width:49px;font-size:19px}
+.quick{display:flex;gap:7px;overflow:auto;padding:9px 0 2px;scrollbar-width:none}.quick button{font-size:12px;white-space:nowrap;padding:7px 10px}
+.panel{background:linear-gradient(145deg,#17172d,#111121);border:1px solid var(--line);border-radius:17px;padding:15px;margin:8px 0}.panel h3{margin:0 0 6px;font-size:16px}
+.muted{color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .fit{flex:0 0 auto}
+.stack{display:flex;flex-direction:column;gap:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:13px}
+.notice{background:#332712;border:1px solid #75521f;color:#fbd38d;border-radius:12px;padding:10px;font-size:12px;margin:10px 0}
+.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0b18;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:55px;font-size:13px}
+.codearea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;min-height:150px}
+.hidden{display:none!important}
+video{width:100%;max-height:320px;background:#000;border-radius:14px;margin-top:10px}
+.footer{text-align:center;color:#6e6988;font-size:10px;padding:12px 0 3px}
+.progress{height:6px;background:#1e1b38;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#a855f7,#ec4899);transition:width .3s}
+@media(min-width:700px){.app{padding-left:22px;padding-right:22px}.chat{max-height:calc(100dvh - 315px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">✦</div><div><h1>Liaa AI</h1><small>Local · Private · Offline-ready</small></div></div>
+ <div class="header-actions"><button class="ghost" id="speakToggle" title="Toggle voice">🔊</button><button id="settingsTop" title="Settings">⚙️</button></div>
+</header>
+<nav class="tabs" aria-label="App sections">
+ <button class="active" data-tab="chatView">💬 Chat</button>
+ <button data-tab="toolsView">⚡ Tools</button>
+ <button data-tab="codeView">💻 Code Lab</button>
+ <button data-tab="settingsView">⚙️ Settings</button>
+</nav>
+<main>
+<section class="view active" id="chatView">
+ <div class="hero">
+  <h2>Hey! Main Liaa hoon 💜</h2>
+  <p>Sab kuch tumhare device par chal raha hai. Koi cloud nahi, koi API key nahi.</p>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="connectionStatus">Model load karo Settings se</span></div>
+  <div class="progress hidden" id="modelProgress"><div id="modelProgressBar"></div></div>
+ </div>
+ <div class="chat" id="chatLog" aria-live="polite"></div>
+ <div class="composer">
+  <div class="compose-row">
+   <textarea id="userInput" rows="1" placeholder="Liaa se kuch bhi poochho..." aria-label="Message"></textarea>
+   <button class="send" id="micBtn" title="Voice input">🎙️</button>
+   <button class="send primary" id="sendBtn" title="Send" disabled>➤</button>
+  </div>
+  <div class="quick">
+   <button data-prompt="Aaj ke liye ek positive thought batao.">✨ Motivation</button>
+   <button data-prompt="Mujhe ek useful daily plan bana do.">📅 Plan my day</button>
+   <button data-prompt="Explain AI in simple Hinglish.">🧠 Explain AI</button>
+   <button data-prompt="Mujhe ek cute sa joke sunao.">😄 Joke</button>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="toolsView">
+ <div class="panel">
+  <h3>📱 App & Web Shortcuts</h3>
+  <p class="muted">Browser restrictions ki wajah se apps directly control nahi ho sakte, lekin supported links open ho sakte hain.</p>
+  <div class="row">
+   <button data-open="https://www.google.com">Google</button>
+   <button data-open="https://www.google.com/maps">Maps</button>
+   <button data-open="https://wa.me/">WhatsApp</button>
+  </div>
+  <label>Custom app / website URL</label>
+  <input id="customUrl" placeholder="https://example.com">
+  <div class="actions"><button class="primary" id="openCustom">Open link</button></div>
+ </div>
+ <div class="panel">
+  <h3>🎵 YouTube Search & Play</h3>
+  <label>Song, artist ya video ka naam</label>
+  <input id="ytQuery" placeholder="e.g. Arijit Singh songs">
+  <div class="actions"><button class="primary" id="ytSearch">Search YouTube</button><button id="ytPlay">Open YouTube</button></div>
+  <p class="muted">YouTube app/browser mein results khulenge. Playback control YouTube ke andar hoga.</p>
+ </div>
+ <div class="panel">
+  <h3>🌦️ Weather</h3>
+  <p class="muted">Location permission ke baad current weather estimate (Open-Meteo, no API key).</p>
+  <button class="primary" id="weatherBtn">Get my weather</button>
+  <div id="weatherOut" class="output" style="margin-top:10px">Weather details yahan show honge.</div>
+ </div>
+ <div class="panel">
+  <h3>📷 Camera Preview</h3>
+  <p class="muted">Camera access ke liye browser permission zaroori hai. HTTPS ya localhost par best support.</p>
+  <div class="actions"><button class="primary" id="cameraStart">Start camera</button><button id="cameraStop">Stop camera</button></div>
+  <video id="camera" autoplay playsinline muted class="hidden"></video>
+  <div id="cameraMsg" class="muted"></div>
+ </div>
+ <div class="panel">
+  <h3>🧹 Chat & Memory</h3>
+  <p class="muted">Local chat history aur saved preferences clear kar sakte ho.</p>
+  <div class="actions"><button id="exportBtn">Export chat</button><button class="danger" id="clearChat">Clear chat</button><button class="danger" id="clearAll">Clear app data</button></div>
+ </div>
+</section>
+
+<section class="view" id="codeView">
+ <div class="panel">
+  <h3>💻 Liaa Code Lab</h3>
+  <p class="muted">Code likhwao, debug karao, ya simple Hinglish mein samjho.</p>
+  <label>Task</label>
+  <select id="codeTask">
+   <option>Write code</option><option>Debug this code</option><option>Explain this code</option>
+   <option>Improve / optimize code</option><option>Convert code to another language</option>
+  </select>
+  <label>Programming language / framework</label>
+  <input id="codeLang" placeholder="e.g. HTML, JavaScript, Python, Node.js">
+  <label>Your request / error details</label>
+  <textarea id="codeRequest" rows="3" placeholder="What should the code do? Paste error details too..."></textarea>
+  <label>Code (optional)</label>
+  <textarea id="codeInput" class="codearea" placeholder="Paste your existing code here..."></textarea>
+  <div class="actions"><button class="primary" id="runCodeTask">Ask Liaa</button><button id="copyCodePrompt">Copy prompt</button></div>
+  <div id="codeResult" class="output" style="margin-top:12px">Liaa ka coding answer yahan aayega.</div>
+ </div>
+</section>
+
+<section class="view" id="settingsView">
+ <div class="panel">
+  <h3>🧠 Local Model Settings</h3>
+  <p class="muted">Model select karo. Pehli baar download hoga (internet chahiye), phir browser cache se offline chalega.</p>
+  <label>Model</label>
+  <select id="modelSelect">
+   <option value="onnx-community/Phi-3.5-mini-instruct-ONNX-GQA">Phi-3.5 Mini (recommended · ~2 GB)</option>
+   <option value="onnx-community/gemma-2-2b-it-ONNX">Gemma 2 2B (better quality · ~1.5 GB)</option>
+   <option value="Xenova/Phi-3-mini-4k-instruct">Phi-3 Mini 4K (legacy · ~2 GB)</option>
+  </select>
+  <label>Precision</label>
+  <select id="dtypeSelect">
+   <option value="q4">q4 — fastest, smallest</option>
+   <option value="q8">q8 — balanced</option>
+   <option value="fp16">fp16 — higher quality, bigger</option>
+  </select>
+  <label>Backend</label>
+  <select id="deviceSelect">
+   <option value="auto">Auto (WebGPU → WASM fallback)</option>
+   <option value="webgpu">WebGPU only</option>
+   <option value="wasm">WASM only</option>
+  </select>
+  <div class="actions">
+   <button class="primary" id="loadModelBtn">Load / Download model</button>
+   <button id="unloadModelBtn" class="danger">Unload model</button>
+   <button id="clearModelCacheBtn">Clear model cache</button>
+  </div>
+  <div id="settingsStatus" class="muted" style="margin-top:10px"></div>
+ </div>
+ <div class="notice">
+  <b>Offline note:</b> Pehli baar model download hone ke baad browser usse Cache API mein rakh leta hai. Uske baad internet band karke bhi Liaa chalegi. Agar browser cache clear kar do ya incognito use karo, to model dobara download karna padega.
+ </div>
+ <div class="panel">
+  <h3>🎙️ Voice & Personality</h3>
+  <label>Speech language</label>
+  <select id="speechLang">
+   <option value="hi-IN">Hindi (India)</option>
+   <option value="en-IN">English (India)</option>
+   <option value="en-US">English (US)</option>
+  </select>
+  <label>Voice response</label>
+  <select id="voiceMode">
+   <option value="on">Speak replies</option>
+   <option value="off">Text only</option>
+  </select>
+  <p class="muted">Speech recognition browser/device support par depend karta hai. Chrome Android recommended.</p>
+ </div>
+ <div class="panel">
+  <h3>ℹ️ About Liaa</h3>
+  <p class="muted">Single-file client-side assistant. Koi cloud API nahi. Model inference Transformers.js se browser mein hi hota hai — WebGPU agar available ho, warna WASM. Camera, microphone aur location permission-based hain.</p>
+ </div>
+</section>
+</main>
+<div class="footer">Made with 💜 · Liaa AI · Runs locally in your browser</div>
+</div>
+
+<script type="module">
+import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+
+/* -------------------- Config -------------------- */
+env.useBrowserCache = true;       // Cache models in browser Cache API
+env.allowLocalModels = false;     // Browser: no local filesystem
+env.allowRemoteModels = true;     // First load downloads from HuggingFace
+
+const $ = id => document.getElementById(id);
+const STORE = {
+  model: "liaa_model_id",
+  dtype: "liaa_model_dtype",
+  device: "liaa_model_device",
+  chat: "liaa_chat_history",
+  lang: "liaa_speech_lang",
+  voice: "liaa_voice_mode"
+};
+
+let messages = [];
+let recognition = null;
+let cameraStream = null;
+let busy = false;
+let generator = null;            // active Transformers.js pipeline
+let currentModelKey = null;      // modelId::dtype::device
+
+/* -------------------- Helpers -------------------- */
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function saveHistory(){ try{localStorage.setItem(STORE.chat, JSON.stringify(messages.slice(-100)));}catch(e){} }
+
+function addMessage(role,text,save=true){
+  const item = {role, text:String(text), time:Date.now()};
+  messages.push(item);
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + (role==="user" ? "user" : "assistant");
+  if(role!=="user"){
+    const av = document.createElement("div"); av.className="avatar"; av.textContent="✦"; wrap.appendChild(av);
+  }
+  const bubble = document.createElement("div"); bubble.className="bubble"; bubble.textContent=item.text;
+  const time = document.createElement("small");
+  time.textContent = new Date(item.time).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  bubble.appendChild(time); wrap.appendChild(bubble);
+  if(role==="user"){
+    const av = document.createElement("div"); av.className="avatar"; av.textContent="🙂"; wrap.appendChild(av);
+  }
+  $("chatLog").appendChild(wrap);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  if(save) saveHistory();
+}
+
+function restoreHistory(){
+  try{ messages = JSON.parse(localStorage.getItem(STORE.chat) || "[]"); }catch(e){ messages = []; }
+  if(!Array.isArray(messages)) messages = [];
+  if(messages.length){
+    messages.slice(-100).forEach(m => addMessage(m.role, m.text, false));
+  } else {
+    addMessage("assistant", "Hii! 💜 Main Liaa hoon. Tumhari local AI dost. Model load karo, phir baat karte hain.");
+  }
+}
+
+function setBusy(v){
+  busy = v;
+  $("sendBtn").disabled = v || !generator;
+  $("sendBtn").textContent = v ? "…" : "➤";
+}
+
+function updateStatus(text, state="ready"){
+  $("connectionStatus").textContent = text;
+  const dot = $("statusDot");
+  dot.className = "dot" + (state==="loading" ? " loading" : state==="offline" ? " offline" : "");
+}
+
+function speak(text){
+  if($("voiceMode").value==="off" || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(String(text).slice(0,3500));
+  utter.lang = $("speechLang").value;
+  utter.rate = 1.02; utter.pitch = 1.08;
+  speechSynthesis.speak(utter);
+}
+
+/* -------------------- Model loading -------------------- */
+async function detectDevice(){
+  const pref = $("deviceSelect").value;
+  if(pref !== "auto") return pref;
+  if("gpu" in navigator){
+    try{
+      const adapter = await navigator.gpu.requestAdapter();
+      if(adapter) return "webgpu";
+    }catch(e){}
+  }
+  return "wasm";
+}
+
+async function loadModel(){
+  const modelId = $("modelSelect").value;
+  const dtype = $("dtypeSelect").value;
+  const device = await detectDevice();
+
+  const key = `${modelId}::${dtype}::${device}`;
+  if(generator && currentModelKey === key){
+    updateStatus("Model already loaded · Ready");
+    return;
+  }
+
+  // Unload previous
+  if(generator){ try{ await generator.dispose(); }catch(e){} generator = null; }
+
+  updateStatus(`Loading ${modelId.split("/").pop()} (${dtype}, ${device})…`, "loading");
+  $("modelProgress").classList.remove("hidden");
+  $("modelProgressBar").style.width = "0%";
+  $("loadModelBtn").disabled = true;
+  setBusy(true);
+
+  try{
+    generator = await pipeline("text-generation", modelId, {
+      dtype,
+      device,
+      progress_callback: (p) => {
+        if(p.status === "progress" && p.progress != null){
+          const pct = Math.min(100, Math.round(p.progress));
+          $("modelProgressBar").style.width = pct + "%";
+          updateStatus(`Downloading ${pct}% …`, "loading");
+        }
+        if(p.status === "ready"){
+          $("modelProgressBar").style.width = "100%";
+        }
+      }
+    });
+
+    currentModelKey = key;
+    localStorage.setItem(STORE.model, modelId);
+    localStorage.setItem(STORE.dtype, dtype);
+    localStorage.setItem(STORE.device, device);
+
+    $("modelProgress").classList.add("hidden");
+    $("loadModelBtn").disabled = false;
+    updateStatus("Model loaded · Ready (offline ✓)");
+    addMessage("assistant", `Model ready hai! 💜 Ab offline bhi kaam karega. Bolo, kya poochna hai?`);
+    setBusy(false);
+  }catch(err){
+    console.error(err);
+    generator = null;
+    currentModelKey = null;
+    $("modelProgress").classList.add("hidden");
+    $("loadModelBtn").disabled = false;
+    updateStatus("Model load failed", "offline");
+    setBusy(false);
+    $("settingsStatus").textContent = "Load error: " + (err.message || err);
+  }
+}
+
+async function unloadModel(){
+  if(generator){
+    try{ await generator.dispose(); }catch(e){}
+    generator = null;
+    currentModelKey = null;
+    updateStatus("Model unloaded · Load karo dobara");
+    addMessage("assistant", "Model unload ho gaya. Dobara load karo jab baat karni ho.");
+  }
+  setBusy(false);
+}
+
+/* -------------------- Local text generation -------------------- */
+async function askLiaa(prompt, system=""){
+  if(!generator) throw new Error("Pehle Settings se model load karo.");
+
+  const modelId = localStorage.getItem(STORE.model) || "onnx-community/Phi-3.5-mini-instruct-ONNX-GQA";
+  const isPhi = modelId.toLowerCase().includes("phi");
+  const isGemma = modelId.toLowerCase().includes("gemma");
+
+  // Build chat-style prompt (instruction tuned models)
+  let fullPrompt;
+  const systemLine = `You are Liaa, a warm, helpful AI assistant. Reply in Hinglish (Hindi + English), friendly and clear. Be honest about limitations. ${system}`;
+
+  if(isPhi){
+    // Phi-3.5 chat template
+    fullPrompt = `<|system|>
+${systemLine}<|end|>
+`;
+    for(const m of messages.slice(-8)){
+      if(m.role === "user") fullPrompt += `<|user|>
+${m.text}<|end|>
+`;
+      else if(m.role === "assistant") fullPrompt += `<|assistant|>
+${m.text}<|end|>
+`;
+    }
+    fullPrompt += `<|user|>
+${prompt}<|end|>
+<|assistant|>
+`;
+  } else if(isGemma){
+    // Gemma chat template
+    fullPrompt = `<start_of_turn>user
+${systemLine}
+
+${prompt}<end_of_turn>
+`;
+    for(const m of messages.slice(-6)){
+      if(m.role === "user") fullPrompt += `<start_of_turn>user
+${m.text}<end_of_turn>
+`;
+      else if(m.role === "assistant") fullPrompt += `<start_of_turn>model
+${m.text}<end_of_turn>
+`;
+    }
+    fullPrompt += `<start_of_turn>model
+`;
+  } else {
+    // Generic fallback
+    fullPrompt = `${systemLine}
+
+User: ${prompt}
+Assistant:`;
+  }
+
+  const output = await generator(fullPrompt, {
+    max_new_tokens: 512,
+    temperature: 0.7,
+    top_p: 0.9,
+    do_sample: true,
+    repetition_penalty: 1.1,
+    return_full_text: false
+  });
+
+  let answer = output?.[0]?.generated_text?.trim() || "";
+  // Strip prompt if model echoed it
+  if(answer.includes(prompt)) answer = answer.split(prompt).pop().trim();
+  if(!answer) throw new Error("Model ne empty response diya.");
+  return answer;
+}
+
+async function sendMessage(text, system=""){
+  const prompt = String(text || "").trim();
+  if(!prompt || busy) return;
+  if(!generator){
+    addMessage("assistant", "Model load nahi hua. ⚙️ Settings mein jaake pehle model load karo (pehli baar internet chahiye).");
+    return;
+  }
+
+  addMessage("user", prompt);
+  $("userInput").value = "";
+  $("userInput").style.height = "48px";
+  setBusy(true);
+
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.id = "typing";
+  typing.textContent = "Liaa soch rahi hai… 💭";
+  $("chatLog").appendChild(typing);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+
+  try{
+    const answer = await askLiaa(prompt, system);
+    typing.remove();
+    addMessage("assistant", answer);
+    speak(answer);
+  }catch(err){
+    typing.remove();
+    addMessage("assistant", "Oops! 😅 " + err.message);
+  }finally{
+    setBusy(false);
+  }
+}
+
+/* -------------------- Navigation -------------------- */
+document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === btn.dataset.tab));
+}));
+$("settingsTop").onclick = () => document.querySelector('[data-tab="settingsView"]').click();
+
+$("sendBtn").onclick = () => sendMessage($("userInput").value);
+$("userInput").addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage($("userInput").value); }
+});
+$("userInput").addEventListener("input", () => {
+  $("userInput").style.height = "48px";
+  $("userInput").style.height = Math.min($("userInput").scrollHeight, 130) + "px";
+});
+document.querySelectorAll("[data-prompt]").forEach(b => b.onclick = () => sendMessage(b.dataset.prompt));
+
+/* -------------------- Settings -------------------- */
+$("loadModelBtn").onclick = loadModel;
+$("unloadModelBtn").onclick = unloadModel;
+
+$("clearModelCacheBtn").onclick = async () => {
+  if(!confirm("Model cache clear kar dein? Model dobara download karna padega.")) return;
+  try{
+    const cacheNames = await caches.keys();
+    await Promise.all(cacheNames.filter(n => n.includes("transformers")).map(n => caches.delete(n)));
+    $("settingsStatus").textContent = "Model cache clear ho gaya.";
+    updateStatus("Cache cleared · Model load karo");
+  }catch(e){
+    $("settingsStatus").textContent = "Cache clear error: " + e.message;
+  }
+};
+
+$("speechLang").onchange = () => localStorage.setItem(STORE.lang, $("speechLang").value);
+$("voiceMode").onchange = () => localStorage.setItem(STORE.voice, $("voiceMode").value);
+
+$("speakToggle").onclick = () => {
+  const next = $("voiceMode").value === "on" ? "off" : "on";
+  $("voiceMode").value = next;
+  localStorage.setItem(STORE.voice, next);
+  $("speakToggle").textContent = next === "on" ? "🔊" : "🔇";
+};
+
+/* -------------------- Speech recognition -------------------- */
+function startListening(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    addMessage("assistant", "Is browser mein speech recognition supported nahi hai. Chrome Android try karo, ya typing use karo.");
+    return;
+  }
+  if(recognition){ try{ recognition.stop(); }catch(e){} }
+  recognition = new SR();
+  recognition.lang = $("speechLang").value;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  $("micBtn").textContent = "🔴";
+  recognition.onresult = e => {
+    const transcript = e.results[0][0].transcript;
+    $("userInput").value = transcript;
+    sendMessage(transcript);
+  };
+  recognition.onerror = e => addMessage("assistant", "Voice input error: " + e.error);
+  recognition.onend = () => $("micBtn").textContent = "🎙️";
+  try{ recognition.start(); }catch(e){ $("micBtn").textContent = "🎙️"; }
+}
+$("micBtn").onclick = startListening;
+
+/* -------------------- Safe web/app shortcuts -------------------- */
+document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => window.open(b.dataset.open, "_blank", "noopener"));
+
+function safeUrl(raw){
+  try{
+    const u = new URL(raw);
+    return ["http:", "https:", "intent:", "mailto:", "tel:"].includes(u.protocol) ? u.href : null;
+  }catch(e){ return null; }
+}
+
+$("openCustom").onclick = () => {
+  let v = $("customUrl").value.trim();
+  if(!/^https?:\/\//i.test(v)) v = "https://" + v;
+  const u = safeUrl(v);
+  if(u) window.open(u, "_blank", "noopener");
+  else alert("Valid website URL enter karo.");
+};
+
+function ytUrl(){
+  const q = $("ytQuery").value.trim();
+  return q ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(q) : "https://www.youtube.com";
+}
+$("ytSearch").onclick = () => {
+  if(!$("ytQuery").value.trim()) return alert("Song ya video ka naam enter karo.");
+  window.open(ytUrl(), "_blank", "noopener");
+};
+$("ytPlay").onclick = () => window.open(ytUrl(), "_blank", "noopener");
+
+/* -------------------- Weather -------------------- */
+$("weatherBtn").onclick = () => {
+  const out = $("weatherOut");
+  if(!navigator.geolocation){ out.textContent = "Geolocation supported nahi hai."; return; }
+  out.textContent = "Location permission ka wait ho raha hai…";
+  navigator.geolocation.getCurrentPosition(async pos => {
+    try{
+      const {latitude, longitude} = pos.coords;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto`;
+      const r = await fetch(url); if(!r.ok) throw new Error("Weather service unavailable");
+      const d = await r.json(); const c = d.current;
+      const names = {0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Slight rain",63:"Rain",65:"Heavy rain",71:"Light snow",73:"Snow",75:"Heavy snow",80:"Rain showers",81:"Rain showers",82:"Heavy showers",95:"Thunderstorm"};
+      out.textContent = `${names[c.weather_code] || "Current conditions"}
+Temperature: ${c.temperature_2m}°C (feels like ${c.apparent_temperature}°C)
+Humidity: ${c.relative_humidity_2m}%
+Wind: ${c.wind_speed_10m} km/h
+Precipitation: ${c.precipitation} mm
+Updated: ${c.time}`;
+    }catch(e){ out.textContent = "Weather load nahi hua: " + e.message; }
+  }, err => {
+    out.textContent = "Location access nahi mila: " + err.message;
+  }, {enableHighAccuracy:false, timeout:12000});
+};
+
+/* -------------------- Camera -------------------- */
+$("cameraStart").onclick = async () => {
+  try{
+    cameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
+    $("camera").srcObject = cameraStream;
+    $("camera").classList.remove("hidden");
+    $("cameraMsg").textContent = "Camera running. Preview device par hi hai.";
+  }catch(e){
+    $("cameraMsg").textContent = "Camera start nahi hua: " + e.message;
+  }
+};
+
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+  $("camera").srcObject = null;
+  $("camera").classList.add("hidden");
+  $("cameraMsg").textContent = "Camera stopped.";
+}
+$("cameraStop").onclick = stopCamera;
+
+/* -------------------- Code Lab -------------------- */
+function buildCodePrompt(){
+  return `Coding task: ${$("codeTask").value}
+Language/framework: ${$("codeLang").value || "Choose the best fit"}
+Request: ${$("codeRequest").value}
+Existing code:
+${$("codeInput").value || "(none)"}
+
+Please answer in Hinglish. If writing code, provide a complete code block, mention how to run it, and explain key points. If debugging, identify the likely cause and show corrected code.`;
+}
+
+$("runCodeTask").onclick = async () => {
+  if(!$("codeRequest").value.trim() && !$("codeInput").value.trim()){
+    return alert("Task details ya code enter karo.");
+  }
+  if(!generator) return alert("Pehle Settings se model load karo.");
+  const prompt = buildCodePrompt();
+  $("codeResult").textContent = "Liaa is working…";
+  try{
+    $("codeResult").textContent = await askLiaa(prompt, "You are an expert programming assistant. Prioritize correct, secure, runnable code. Use fenced code blocks.");
+  }catch(e){
+    $("codeResult").textContent = "Error: " + e.message;
+  }
+};
+
+$("copyCodePrompt").onclick = async () => {
+  try{
+    await navigator.clipboard.writeText(buildCodePrompt());
+    $("codeResult").textContent = "Prompt copied!";
+  }catch(e){
+    $("codeResult").textContent = "Clipboard permission unavailable.";
+  }
+};
+
+/* -------------------- Export / clear -------------------- */
+$("exportBtn").onclick = () => {
+  const body = messages.map(m => `[${new Date(m.time).toLocaleString()}] ${m.role.toUpperCase()}:
+${m.text}`).join("
+
+");
+  const blob = new Blob([body], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "liaa-chat.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+$("clearChat").onclick = () => {
+  if(!confirm("Chat history clear kar dein?")) return;
+  messages = [];
+  localStorage.removeItem(STORE.chat);
+  $("chatLog").innerHTML = "";
+  addMessage("assistant", "Fresh start! 💜 Batao, kya help chahiye?");
+};
+
+$("clearAll").onclick = () => {
+  if(!confirm("Chat, model settings aur preferences sab clear ho jayengi. Continue?")) return;
+  Object.values(STORE).forEach(k => localStorage.removeItem(k));
+  messages = [];
+  stopCamera();
+  $("chatLog").innerHTML = "";
+  loadSettings();
+  addMessage("assistant", "App data clear ho gaya. Model dobara load karna padega.");
+};
+
+/* -------------------- Init -------------------- */
+function loadSettings(){
+  const savedModel = localStorage.getItem(STORE.model);
+  if(savedModel) $("modelSelect").value = savedModel;
+  const savedDtype = localStorage.getItem(STORE.dtype);
+  if(savedDtype) $("dtypeSelect").value = savedDtype;
+  const savedDevice = localStorage.getItem(STORE.device);
+  if(savedDevice) $("deviceSelect").value = savedDevice;
+  $("speechLang").value = localStorage.getItem(STORE.lang) || "hi-IN";
+  $("voiceMode").value = localStorage.getItem(STORE.voice) || "on";
+  $("speakToggle").textContent = $("voiceMode").value === "on" ? "🔊" : "🔇";
+  updateStatus("Model load karo Settings se", "offline");
+}
+
+loadSettings();
+restoreHistory();
+
+// Try auto-loading last model silently? No — let user explicitly load to control download.
+window.addEventListener("beforeunload", stopCamera);
+</script>
+</body>
+</html>
